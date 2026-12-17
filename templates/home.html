@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143d2b">
+  <meta name="description" content="LeafCure AI helps identify common plant leaf diseases from an image.">
+  <title>LeafCure AI | Plant Health Assistant</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar"><div class="container">
+  <a class="navbar-brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="34" height="34"><span>LeafCure <b>AI</b></span></a>
+  <span class="nav-note">PLANT HEALTH ASSISTANT</span>
+</div></nav>
+<main>
+<section class="hero"><div class="hero-shade"></div><div class="hero-content container">
+  <p class="eyebrow">SMARTER CROP CARE STARTS HERE</p>
+  <h1>Healthy leaves.<br><span>Healthier harvests.</span></h1>
+  <p class="hero-copy">Upload a clear photo of a plant leaf and let LeafCure AI check it for common diseases.</p>
+  <section class="upload-card" aria-labelledby="upload-heading">
+    <div class="upload-icon" aria-hidden="true">✿</div><h2 id="upload-heading">Analyse a leaf</h2>
+    <p class="muted">Choose a JPG or PNG image (maximum 8 MB).</p>
+    <form action="{{ url_for('uploadimage') }}" method="post" enctype="multipart/form-data">
+      <label class="file-label" for="leaf-image">Choose leaf image</label>
+      <input id="leaf-image" type="file" name="img" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+      <p id="file-name" class="file-name">No image selected</p>
+      <button class="submit-btn" type="submit">Identify plant disease <span aria-hidden="true">→</span></button>
+    </form>
+    {% if not model_ready %}<div class="setup-note"><strong>Model setup required:</strong> Add the trained model file described in README.md to the <code>models</code> folder to enable predictions.</div>{% endif %}
+  </section>
+</div></section>
+<section class="container results-area">
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="alert-message" role="alert">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+  {% if result %}<article class="result-card">
+    <div class="result-photo"><img src="{{ image_url }}" alt="Uploaded plant leaf"></div>
+    <div class="result-details"><p class="eyebrow dark">ANALYSIS RESULT</p>
+      <h2>{{ result.name.replace('___', ' — ').replace('_', ' ') }}</h2>
+      <p><strong>Likely cause</strong><br>{{ result.cause }}</p><p><strong>Suggested care</strong><br>{{ result.cure }}</p>
+      <p class="confidence">Model confidence: {{ "%.1f"|format(result.confidence) }}%</p>
+      <p class="disclaimer">AI results are an initial indication, not a laboratory diagnosis. Confirm serious or spreading infections with a local agriculture expert.</p>
+    </div>
+  </article>{% endif %}
+</section></main>
+<footer><div class="container">© 2026 LeafCure AI <span>•</span> Built for healthier plants</div></footer>
+<script>
+const imageInput=document.getElementById("leaf-image"),fileName=document.getElementById("file-name");
+imageInput.addEventListener("change",()=>{fileName.textContent=imageInput.files.length?imageInput.files[0].name:"No image selected";});
+</script>
+</body></html>

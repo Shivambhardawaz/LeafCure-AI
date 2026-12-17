@@ -1,0 +1,4 @@
+Required trained model: plant_disease_recog_model_pwp.keras
+
+Download instructions and source link are in the project README.md.
+Place the downloaded file directly in this models folder.
